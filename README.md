@@ -1,254 +1,291 @@
+
 --==============================================================
 -- HOLLOW HUB v1.2 | PART 0/5
--- KEY AUTHENTICATION
--- API: RAILWAY
+-- KEY SYSTEM | BLACK GLASS
+-- EXECUTE BEFORE PART 1/5
 --==============================================================
 
 do
+    -- SERVICES
     local Players = game:GetService("Players")
     local HttpService = game:GetService("HttpService")
     local TweenService = game:GetService("TweenService")
 
-    local Player = Players.LocalPlayer
-    local PlayerGui = Player:WaitForChild("PlayerGui")
+    local LocalPlayer = Players.LocalPlayer
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-    local API_URL =
-        "https://lol-production-19025726.up.railway.app/v1/keys/validate"
+    -- API
+    local API_URL = "https://lol-production-19025726.up.railway.app/v1/keys/validate"
 
     local Authorized = false
     local Checking = false
 
-    -- Executor HTTP request
-    local requestFunction =
-        (syn and syn.request)
-        or (http and http.request)
-        or http_request
-        or request
+    -- REQUEST SUPPORT
+    local requestFunction
 
-    -- Authentication interface
-    local KeyGui = Instance.new("ScreenGui")
-    KeyGui.Name = "HollowHubKeySystem"
-    KeyGui.ResetOnSpawn = false
-    KeyGui.IgnoreGuiInset = true
-    KeyGui.DisplayOrder = 999
-    KeyGui.Parent = PlayerGui
+    if syn and type(syn.request) == "function" then
+        requestFunction = syn.request
+    elseif http and type(http.request) == "function" then
+        requestFunction = http.request
+    elseif type(http_request) == "function" then
+        requestFunction = http_request
+    elseif type(request) == "function" then
+        requestFunction = request
+    end
 
-    local Background = Instance.new("Frame")
-    Background.Size = UDim2.fromScale(1, 1)
-    Background.BackgroundColor3 = Color3.fromRGB(3, 3, 5)
-    Background.BorderSizePixel = 0
-    Background.Parent = KeyGui
+    -- GUI
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "HollowHubKeySystem"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 999
+    ScreenGui.Parent = PlayerGui
 
-    local Panel = Instance.new("Frame")
-    Panel.AnchorPoint = Vector2.new(0.5, 0.5)
-    Panel.Position = UDim2.fromScale(0.5, 0.5)
-    Panel.Size = UDim2.new(0.9, 0, 0, 250)
-    Panel.BackgroundColor3 = Color3.fromRGB(13, 13, 17)
-    Panel.BorderSizePixel = 0
-    Panel.Parent = Background
+    local Main = Instance.new("Frame")
+    Main.Name = "Main"
+    Main.Size = UDim2.new(0, 340, 0, 255)
+    Main.Position = UDim2.new(0.5, -170, 0.5, -127)
+    Main.BackgroundColor3 = Color3.fromRGB(9, 9, 12)
+    Main.BorderSizePixel = 0
+    Main.Parent = ScreenGui
 
-    local PanelCorner = Instance.new("UICorner")
-    PanelCorner.CornerRadius = UDim.new(0, 12)
-    PanelCorner.Parent = Panel
+    local MainCorner = Instance.new("UICorner")
+    MainCorner.CornerRadius = UDim.new(0, 12)
+    MainCorner.Parent = Main
 
-    local PanelStroke = Instance.new("UIStroke")
-    PanelStroke.Color = Color3.fromRGB(145, 145, 158)
-    PanelStroke.Transparency = 0.35
-    PanelStroke.Thickness = 1
-    PanelStroke.Parent = Panel
+    local MainStroke = Instance.new("UIStroke")
+    MainStroke.Color = Color3.fromRGB(145, 145, 155)
+    MainStroke.Transparency = 0.35
+    MainStroke.Thickness = 1.2
+    MainStroke.Parent = Main
+
+    local Scale = Instance.new("UIScale")
+    Scale.Scale = math.clamp(
+        workspace.CurrentCamera.ViewportSize.X / 420,
+        0.78,
+        1
+    )
+    Scale.Parent = Main
 
     local Title = Instance.new("TextLabel")
-    Title.Position = UDim2.fromOffset(15, 18)
-    Title.Size = UDim2.new(1, -30, 0, 30)
+    Title.Size = UDim2.new(1, -30, 0, 35)
+    Title.Position = UDim2.new(0, 15, 0, 18)
     Title.BackgroundTransparency = 1
-    Title.Text = "HOLLOW HUB"
-    Title.TextColor3 = Color3.fromRGB(235, 235, 242)
-    Title.Font = Enum.Font.GothamBlack
-    Title.TextSize = 21
-    Title.Parent = Panel
+    Title.Text = "H O L L O W   H U B"
+    Title.TextColor3 = Color3.fromRGB(235, 235, 240)
+    Title.TextSize = 19
+    Title.Font = Enum.Font.GothamBold
+    Title.Parent = Main
 
     local Subtitle = Instance.new("TextLabel")
-    Subtitle.Position = UDim2.fromOffset(15, 52)
-    Subtitle.Size = UDim2.new(1, -30, 0, 20)
+    Subtitle.Size = UDim2.new(1, -30, 0, 25)
+    Subtitle.Position = UDim2.new(0, 15, 0, 55)
     Subtitle.BackgroundTransparency = 1
-    Subtitle.Text = "LICENSE AUTHENTICATION"
-    Subtitle.TextColor3 = Color3.fromRGB(135, 135, 148)
-    Subtitle.Font = Enum.Font.GothamMedium
+    Subtitle.Text = "KEY AUTHENTICATION"
+    Subtitle.TextColor3 = Color3.fromRGB(135, 135, 145)
     Subtitle.TextSize = 10
-    Subtitle.Parent = Panel
+    Subtitle.Font = Enum.Font.GothamMedium
+    Subtitle.Parent = Main
 
     local KeyBox = Instance.new("TextBox")
-    KeyBox.Position = UDim2.new(0.06, 0, 0, 95)
-    KeyBox.Size = UDim2.new(0.88, 0, 0, 43)
-    KeyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 31)
+    KeyBox.Size = UDim2.new(1, -40, 0, 43)
+    KeyBox.Position = UDim2.new(0, 20, 0, 98)
+    KeyBox.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
     KeyBox.BorderSizePixel = 0
     KeyBox.PlaceholderText = "HOLLOW-XXXXXX-XXXXXX-XXXXXX"
-    KeyBox.PlaceholderColor3 = Color3.fromRGB(110, 110, 120)
+    KeyBox.PlaceholderColor3 = Color3.fromRGB(95, 95, 105)
     KeyBox.Text = ""
     KeyBox.TextColor3 = Color3.fromRGB(240, 240, 245)
-    KeyBox.Font = Enum.Font.Gotham
     KeyBox.TextSize = 12
+    KeyBox.Font = Enum.Font.GothamMedium
     KeyBox.ClearTextOnFocus = false
-    KeyBox.TextXAlignment = Enum.TextXAlignment.Center
-    KeyBox.Parent = Panel
+    KeyBox.Parent = Main
 
     local BoxCorner = Instance.new("UICorner")
     BoxCorner.CornerRadius = UDim.new(0, 7)
     BoxCorner.Parent = KeyBox
 
-    local VerifyButton = Instance.new("TextButton")
-    VerifyButton.Position = UDim2.new(0.06, 0, 0, 151)
-    VerifyButton.Size = UDim2.new(0.88, 0, 0, 40)
-    VerifyButton.BackgroundColor3 = Color3.fromRGB(190, 190, 200)
-    VerifyButton.BorderSizePixel = 0
-    VerifyButton.Text = "VERIFY KEY"
-    VerifyButton.TextColor3 = Color3.fromRGB(10, 10, 13)
-    VerifyButton.Font = Enum.Font.GothamBold
-    VerifyButton.TextSize = 12
-    VerifyButton.Parent = Panel
+    local BoxStroke = Instance.new("UIStroke")
+    BoxStroke.Color = Color3.fromRGB(75, 75, 85)
+    BoxStroke.Transparency = 0.3
+    BoxStroke.Parent = KeyBox
 
-    local ButtonCorner = Instance.new("UICorner")
-    ButtonCorner.CornerRadius = UDim.new(0, 7)
-    ButtonCorner.Parent = VerifyButton
+    local Verify = Instance.new("TextButton")
+    Verify.Size = UDim2.new(1, -40, 0, 40)
+    Verify.Position = UDim2.new(0, 20, 0, 155)
+    Verify.BackgroundColor3 = Color3.fromRGB(205, 205, 215)
+    Verify.BorderSizePixel = 0
+    Verify.Text = "VERIFY KEY"
+    Verify.TextColor3 = Color3.fromRGB(10, 10, 13)
+    Verify.TextSize = 12
+    Verify.Font = Enum.Font.GothamBold
+    Verify.AutoButtonColor = false
+    Verify.Parent = Main
+
+    local VerifyCorner = Instance.new("UICorner")
+    VerifyCorner.CornerRadius = UDim.new(0, 7)
+    VerifyCorner.Parent = Verify
 
     local Status = Instance.new("TextLabel")
-    Status.Position = UDim2.new(0.06, 0, 0, 201)
-    Status.Size = UDim2.new(0.88, 0, 0, 25)
+    Status.Size = UDim2.new(1, -30, 0, 28)
+    Status.Position = UDim2.new(0, 15, 0, 207)
     Status.BackgroundTransparency = 1
-    Status.Text = "Enter your license key"
+    Status.Text = "Enter your access key"
     Status.TextColor3 = Color3.fromRGB(145, 145, 155)
-    Status.Font = Enum.Font.Gotham
     Status.TextSize = 10
-    Status.Parent = Panel
+    Status.Font = Enum.Font.Gotham
+    Status.Parent = Main
 
+    -- ANIMATION
+    Main.BackgroundTransparency = 1
+    Main.Position = UDim2.new(0.5, -170, 0.5, -115)
+
+    TweenService:Create(
+        Main,
+        TweenInfo.new(0.35, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+        {
+            BackgroundTransparency = 0,
+            Position = UDim2.new(0.5, -170, 0.5, -127)
+        }
+    ):Play()
+
+    -- KEY FORMAT CHECK
+    local function IsValidKey(key)
+        local a, b, c = key:match(
+            "^HOLLOW%-([A-F0-9]+)%-([A-F0-9]+)%-([A-F0-9]+)$"
+        )
+
+        return a and b and c
+            and #a == 6
+            and #b == 6
+            and #c == 6
+    end
+
+    -- STATUS
     local function SetStatus(message, color)
         Status.Text = message
         Status.TextColor3 = color
     end
 
-    local function ValidateKey()
+    -- VALIDATION
+    Verify.MouseButton1Click:Connect(function()
         if Checking or Authorized then
             return
         end
+
+        Checking = true
+        Verify.Text = "VERIFYING..."
+        Verify.BackgroundColor3 = Color3.fromRGB(125, 125, 135)
 
         local key = string.upper(
             string.gsub(KeyBox.Text, "%s+", "")
         )
 
-        if not string.match(
-            key,
-            "^HOLLOW%-[A-F0-9]+%-[A-F0-9]+%-[A-F0-9]+$"
-        ) then
+        if not IsValidKey(key) then
             SetStatus(
-                "Invalid key format",
-                Color3.fromRGB(230, 90, 90)
+                "Invalid key format.",
+                Color3.fromRGB(255, 100, 100)
             )
+
+            Verify.Text = "VERIFY KEY"
+            Verify.BackgroundColor3 = Color3.fromRGB(205, 205, 215)
+            Checking = false
             return
         end
 
         if not requestFunction then
             SetStatus(
-                "Executor HTTP request unavailable",
-                Color3.fromRGB(230, 90, 90)
+                "Executor does not support HTTP requests.",
+                Color3.fromRGB(255, 100, 100)
             )
+
+            Verify.Text = "VERIFY KEY"
+            Verify.BackgroundColor3 = Color3.fromRGB(205, 205, 215)
+            Checking = false
             return
         end
 
-        Checking = true
-        VerifyButton.Text = "VERIFYING..."
-        VerifyButton.Active = false
-
         SetStatus(
             "Connecting to authentication server...",
-            Color3.fromRGB(180, 180, 190)
+            Color3.fromRGB(190, 190, 200)
         )
 
-        task.spawn(function()
-            local success, response = pcall(function()
-                return requestFunction({
-                    Url = API_URL,
-                    Method = "POST",
-                    Headers = {
-                        ["Content-Type"] = "application/json"
-                    },
-                    Body = HttpService:JSONEncode({
-                        key = key,
-                        userId = tostring(Player.UserId)
-                    })
+        local success, response = pcall(function()
+            return requestFunction({
+                Url = API_URL,
+                Method = "POST",
+                Headers = {
+                    ["Content-Type"] = "application/json"
+                },
+                Body = HttpService:JSONEncode({
+                    key = key,
+                    userId = tostring(LocalPlayer.UserId)
                 })
+            })
+        end)
+
+        if not success or type(response) ~= "table" then
+            SetStatus(
+                "Connection failed. Try again.",
+                Color3.fromRGB(255, 100, 100)
+            )
+        else
+            local decoded
+
+            local decodeSuccess = pcall(function()
+                decoded = HttpService:JSONDecode(
+                    response.Body or ""
+                )
             end)
 
-            if not success then
-                SetStatus(
-                    "Connection failed. Try again.",
-                    Color3.fromRGB(230, 90, 90)
-                )
-            else
-                local decoded
-
-                local decodeSuccess = pcall(function()
-                    decoded = HttpService:JSONDecode(
-                        response.Body or "{}"
-                    )
-                end)
-
-                if decodeSuccess
-                and decoded
+            if decodeSuccess and type(decoded) == "table"
                 and decoded.valid == true then
 
-                    Authorized = true
+                Authorized = true
 
-                    SetStatus(
-                        "KEY ACCEPTED - LOADING HUB",
-                        Color3.fromRGB(100, 220, 145)
-                    )
+                SetStatus(
+                    "Access authorized!",
+                    Color3.fromRGB(120, 255, 160)
+                )
 
-                    task.wait(0.5)
+                Verify.Text = "ACCESS GRANTED"
 
-                    KeyGui:Destroy()
-                else
-                    local message = "Key rejected"
+                task.wait(0.6)
+                ScreenGui:Destroy()
 
-                    if decodeSuccess
-                    and decoded
+            else
+                local errorMessage = "Key rejected."
+
+                if decodeSuccess and type(decoded) == "table"
                     and type(decoded.error) == "string" then
-                        message = decoded.error
-                    end
-
-                    SetStatus(
-                        message,
-                        Color3.fromRGB(230, 90, 90)
-                    )
+                    errorMessage = decoded.error
                 end
+
+                SetStatus(
+                    errorMessage,
+                    Color3.fromRGB(255, 100, 100)
+                )
             end
-
-            Checking = false
-
-            if not Authorized and VerifyButton.Parent then
-                VerifyButton.Text = "VERIFY KEY"
-                VerifyButton.Active = true
-            end
-        end)
-    end
-
-    VerifyButton.Activated:Connect(ValidateKey)
-
-    KeyBox.FocusLost:Connect(function(enterPressed)
-        if enterPressed then
-            ValidateKey()
         end
+
+        if not Authorized then
+            Verify.Text = "VERIFY KEY"
+            Verify.BackgroundColor3 = Color3.fromRGB(205, 205, 215)
+        end
+
+        Checking = false
     end)
 
+    -- WAIT FOR AUTHORIZATION
     repeat
-        task.wait()
+        task.wait(0.1)
     until Authorized
 end
 
 --==============================================================
 -- AUTHORIZED
--- CONTINUE WITH PART 1/5
+-- CONTINUE WITH PART 1/5 BELOW
 --==============================================================
-
 --==============================================================
 -- HOLLOW HUB | PREMIUM EDITION
 -- PART 1/5 - CORE / BLACK CHROME UI
@@ -258,7 +295,6 @@ end
 --==============================================================
 -- SERVICES
 --==============================================================
-
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -276,7 +312,7 @@ local PlayerGui = Player:WaitForChild("PlayerGui")
 --==============================================================
 
 local HUB_NAME = "HOLLOW HUB"
-local HUB_VERSION = "1.0 PREMIUM"
+local HUB_VERSION = "1.2 PREMIUM"
 
 local LOGO_ID = "rbxassetid://93457156680563"
 local BANNER_ID = "rbxassetid://110152294015701"
@@ -286,7 +322,6 @@ local SCRIPT_START_TIME = os.clock()
 --==============================================================
 -- BLACK CHROME THEME
 --==============================================================
-
 local Theme = {
     Background = Color3.fromRGB(4, 4, 6),
     Panel = Color3.fromRGB(10, 10, 13),
@@ -302,7 +337,6 @@ local Theme = {
 
     Green = Color3.fromRGB(100, 190, 140),
     Red = Color3.fromRGB(190, 65, 75),
-
     Border = Color3.fromRGB(48, 49, 59)
 }
 
@@ -472,7 +506,6 @@ end
 
 local function Label(parent, text, size, color, font)
     local label = Instance.new("TextLabel")
-
     label.Parent = parent
     label.BackgroundTransparency = 1
     label.Text = text or ""
@@ -498,7 +531,6 @@ end
 
 local function MakeButton(parent, text, height)
     local button = Instance.new("TextButton")
-
     button.Parent = parent
     button.Size = UDim2.new(1, 0, 0, height or 38)
     button.BackgroundColor3 = Theme.PanelLight
@@ -655,7 +687,10 @@ Gradient(
     35
 )
 
--- Responsive scaling for mobile screens.
+--==============================================================
+-- RESPONSIVE SCALING
+--==============================================================
+
 local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
@@ -803,30 +838,30 @@ Content.ZIndex = 3
 -- NEXT: PART 2/5 - NAVIGATION / HOME / PLAYER
 --==============================================================
 --==============================================================
--- HOLLOW HUB v1.0 | PART 2/5
+-- HOLLOW HUB v1.2 | PART 2/5
 -- NAVIGATION / HOME / PLAYER
 --==============================================================
 
+--==============================================================
+-- PAGE SYSTEM
+--==============================================================
+
 local Pages = {}
-local NavButtons = {}
+local NavigationButtons = {}
 local CurrentPage = nil
 
-local pageNames = {
-    "Home",
-    "Player",
-    "Auto Farm",
-    "Teleport",
-    "Settings"
-}
+local PageContainer = Instance.new("Frame")
+PageContainer.Name = "PageContainer"
+PageContainer.Parent = Content
+PageContainer.Position = UDim2.fromOffset(12, 12)
+PageContainer.Size = UDim2.new(1, -24, 1, -24)
+PageContainer.BackgroundTransparency = 1
+PageContainer.ClipsDescendants = true
 
---==============================================================
--- PAGE CREATION
---==============================================================
-
-for _, name in ipairs(pageNames) do
+local function CreatePage(name)
     local page = Instance.new("ScrollingFrame")
-    page.Name = name:gsub("%s+", "") .. "Page"
-    page.Parent = Content
+    page.Name = name
+    page.Parent = PageContainer
     page.Size = UDim2.fromScale(1, 1)
     page.BackgroundTransparency = 1
     page.BorderSizePixel = 0
@@ -834,378 +869,404 @@ for _, name in ipairs(pageNames) do
     page.ScrollBarImageColor3 = Theme.Silver
     page.CanvasSize = UDim2.new(0, 0, 0, 0)
     page.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    page.ScrollingDirection = Enum.ScrollingDirection.Y
     page.Visible = false
-    page.ZIndex = 4
-
-    local padding = Instance.new("UIPadding")
-    padding.Parent = page
-    padding.PaddingTop = UDim.new(0, 14)
-    padding.PaddingBottom = UDim.new(0, 14)
-    padding.PaddingLeft = UDim.new(0, 14)
-    padding.PaddingRight = UDim.new(0, 14)
 
     local layout = Instance.new("UIListLayout")
     layout.Parent = page
-    layout.Padding = UDim.new(0, 9)
+    layout.Padding = UDim.new(0, 10)
     layout.SortOrder = Enum.SortOrder.LayoutOrder
-    layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+    local padding = Instance.new("UIPadding")
+    padding.Parent = page
+    padding.PaddingBottom = UDim.new(0, 12)
+    padding.PaddingRight = UDim.new(0, 5)
 
     Pages[name] = page
+    return page
 end
 
---==============================================================
--- PAGE HELPERS
---==============================================================
-
 local function PageTitle(parent, title, subtitle)
-    local holder = Instance.new("Frame")
-    holder.Name = "PageHeader"
-    holder.Parent = parent
-    holder.Size = UDim2.new(1, -4, 0, 48)
-    holder.BackgroundTransparency = 1
-    holder.LayoutOrder = 1
+    local container = Instance.new("Frame")
+    container.Parent = parent
+    container.Size = UDim2.new(1, 0, 0, 58)
+    container.BackgroundTransparency = 1
 
     local titleLabel = Label(
-        holder,
-        string.upper(title),
-        17,
+        container,
+        title,
+        18,
         Theme.SilverLight,
         Enum.Font.GothamBlack
     )
 
-    titleLabel.Position = UDim2.fromOffset(2, 0)
-    titleLabel.Size = UDim2.new(1, -4, 0, 25)
+    titleLabel.Size = UDim2.new(1, 0, 0, 27)
 
     local subtitleLabel = Label(
-        holder,
+        container,
         subtitle or "",
-        8,
+        9,
         Theme.Muted,
         Enum.Font.GothamMedium
     )
 
-    subtitleLabel.Position = UDim2.fromOffset(3, 27)
-    subtitleLabel.Size = UDim2.new(1, -4, 0, 15)
+    subtitleLabel.Position = UDim2.fromOffset(0, 29)
+    subtitleLabel.Size = UDim2.new(1, 0, 0, 20)
 
-    return holder
+    return container
 end
 
-local function Section(parent, text)
-    local holder = Instance.new("Frame")
-    holder.Name = "Section"
-    holder.Parent = parent
-    holder.Size = UDim2.new(1, -4, 0, 23)
-    holder.BackgroundTransparency = 1
+local function Section(parent, title)
+    local section = Instance.new("Frame")
+    section.Parent = parent
+    section.Size = UDim2.new(1, 0, 0, 28)
+    section.BackgroundTransparency = 1
 
     local label = Label(
-        holder,
-        string.upper(text),
+        section,
+        string.upper(title),
         9,
-        Theme.Chrome,
+        Theme.Silver,
         Enum.Font.GothamBold
     )
 
-    label.Position = UDim2.fromOffset(3, 0)
-    label.Size = UDim2.new(1, -6, 1, 0)
+    label.Size = UDim2.fromScale(1, 1)
 
-    local line = Instance.new("Frame")
-    line.Parent = holder
-    line.AnchorPoint = Vector2.new(0, 0.5)
-    line.Position = UDim2.new(0, 3, 1, 1)
-    line.Size = UDim2.new(1, -6, 0, 1)
-    line.BackgroundColor3 = Theme.Border
-    line.BorderSizePixel = 0
-
-    return holder
+    return section
 end
 
-local function MakeCard(parent, height)
-    local card = Instance.new("Frame")
-    card.Name = "GlassCard"
-    card.Parent = parent
-    card.Size = UDim2.new(1, -4, 0, height or 70)
-    card.BackgroundColor3 = Theme.PanelLight
-    card.BackgroundTransparency = 0.04
-    card.BorderSizePixel = 0
-    card.ClipsDescendants = true
+--==============================================================
+-- PAGES
+--==============================================================
 
-    Corner(card, 10)
-    Stroke(card, Theme.Border, 1, 0.18)
-
-    local accent = Instance.new("Frame")
-    accent.Parent = card
-    accent.Position = UDim2.fromOffset(0, 9)
-    accent.Size = UDim2.new(0, 2, 1, -18)
-    accent.BackgroundColor3 = Theme.Chrome
-    accent.BackgroundTransparency = 0.25
-    accent.BorderSizePixel = 0
-
-    return card
-end
+local HomePage = CreatePage("Home")
+local PlayerPage = CreatePage("Player")
+local AutoFarmPage = CreatePage("Auto Farm")
+local TeleportPage = CreatePage("Teleport")
+local SettingsPage = CreatePage("Settings")
 
 --==============================================================
 -- NAVIGATION
 --==============================================================
 
-local navHeader = Label(
-    Sidebar,
-    "MENU",
-    9,
-    Theme.Muted,
-    Enum.Font.GothamBold
-)
+local NavigationHolder = Instance.new("Frame")
+NavigationHolder.Name = "Navigation"
+NavigationHolder.Parent = Sidebar
+NavigationHolder.Position = UDim2.fromOffset(9, 17)
+NavigationHolder.Size = UDim2.new(1, -18, 1, -34)
+NavigationHolder.BackgroundTransparency = 1
 
-navHeader.Position = UDim2.fromOffset(16, 16)
-navHeader.Size = UDim2.new(1, -25, 0, 18)
+local NavigationLayout = Instance.new("UIListLayout")
+NavigationLayout.Parent = NavigationHolder
+NavigationLayout.Padding = UDim.new(0, 7)
+NavigationLayout.SortOrder = Enum.SortOrder.LayoutOrder
 
-local function SetPage(name)
-    if not Pages[name] then
+local function SelectPage(pageName)
+    local page = Pages[pageName]
+
+    if not page then
         return
     end
 
-    CurrentPage = name
+    CurrentPage = pageName
 
-    for pageName, page in pairs(Pages) do
-        page.Visible = pageName == name
+    for name, otherPage in pairs(Pages) do
+        otherPage.Visible = (name == pageName)
     end
 
-    for buttonName, button in pairs(NavButtons) do
-        local selected = buttonName == name
+    for name, button in pairs(NavigationButtons) do
+        local selected = (name == pageName)
 
-        button.BackgroundColor3 = selected
-            and Color3.fromRGB(35, 35, 43)
-            or Theme.Panel
+        Tween(button, {
+            BackgroundColor3 = selected
+                and Theme.PanelHover
+                or Theme.Panel
+        }, 0.16)
 
-        button.TextColor3 = selected
-            and Theme.SilverLight
-            or Theme.Muted
+        local indicator = button:FindFirstChild("Indicator")
 
-        local outline = button:FindFirstChild("ActiveStroke")
+        if indicator then
+            Tween(indicator, {
+                BackgroundTransparency = selected and 0 or 1
+            }, 0.16)
+        end
 
-        if outline then
-            outline.Transparency = selected and 0.15 or 1
+        local text = button:FindFirstChild("ButtonText")
+
+        if text then
+            Tween(text, {
+                TextColor3 = selected
+                    and Theme.SilverLight
+                    or Theme.Muted
+            }, 0.16)
         end
     end
 end
 
-for index, name in ipairs(pageNames) do
+local function AddNavigation(name, symbol)
     local button = Instance.new("TextButton")
-    button.Name = name:gsub("%s+", "") .. "Nav"
-    button.Parent = Sidebar
-    button.Position = UDim2.fromOffset(9, 43 + ((index - 1) * 43))
-    button.Size = UDim2.new(1, -18, 0, 36)
+    button.Name = name .. "Navigation"
+    button.Parent = NavigationHolder
+    button.Size = UDim2.new(1, 0, 0, 39)
     button.BackgroundColor3 = Theme.Panel
     button.BorderSizePixel = 0
-    button.Text = "   " .. string.upper(name)
-    button.TextColor3 = Theme.Muted
-    button.TextSize = 9
-    button.Font = Enum.Font.GothamBold
-    button.TextXAlignment = Enum.TextXAlignment.Left
+    button.Text = ""
     button.AutoButtonColor = false
 
     Corner(button, 7)
 
-    local outline = Stroke(button, Theme.Chrome, 1, 1)
-    outline.Name = "ActiveStroke"
+    local indicator = Instance.new("Frame")
+    indicator.Name = "Indicator"
+    indicator.Parent = button
+    indicator.Position = UDim2.fromOffset(0, 8)
+    indicator.Size = UDim2.new(0, 3, 1, -16)
+    indicator.BackgroundColor3 = Theme.SilverLight
+    indicator.BackgroundTransparency = 1
+    indicator.BorderSizePixel = 0
 
-    NavButtons[name] = button
+    Corner(indicator, 3)
 
-    TrackConnection(button.Activated:Connect(function()
-        SetPage(name)
+    local iconLabel = Label(
+        button,
+        symbol,
+        13,
+        Theme.Silver,
+        Enum.Font.GothamBold
+    )
+
+    iconLabel.Position = UDim2.fromOffset(12, 0)
+    iconLabel.Size = UDim2.fromOffset(20, 39)
+    iconLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+    local text = Label(
+        button,
+        name,
+        10,
+        Theme.Muted,
+        Enum.Font.GothamBold
+    )
+
+    text.Name = "ButtonText"
+    text.Position = UDim2.fromOffset(39, 0)
+    text.Size = UDim2.new(1, -45, 1, 0)
+
+    NavigationButtons[name] = button
+
+    TrackConnection(button.MouseButton1Click:Connect(function()
+        SelectPage(name)
     end))
+
+    return button
 end
 
-local sidebarFooter = Label(
-    Sidebar,
-    "HOLLOW • PREMIUM",
-    8,
-    Theme.Muted,
-    Enum.Font.GothamMedium
-)
-
-sidebarFooter.AnchorPoint = Vector2.new(0, 1)
-sidebarFooter.Position = UDim2.new(0, 13, 1, -13)
-sidebarFooter.Size = UDim2.new(1, -20, 0, 16)
+AddNavigation("Home", "⌂")
+AddNavigation("Player", "◈")
+AddNavigation("Auto Farm", "✦")
+AddNavigation("Teleport", "➤")
+AddNavigation("Settings", "⚙")
 
 --==============================================================
 -- HOME PAGE
--- LINKS WILL BE CONFIGURED LATER
+-- Reserved for external information and links
 --==============================================================
-
-local HomePage = Pages.Home
 
 PageTitle(
     HomePage,
     "Welcome",
-    "HOLLOW HUB • BLACK CHROME EXPERIENCE"
+    "WELCOME TO HOLLOW HUB"
 )
 
-local HomeCard = MakeCard(HomePage, 125)
+local HomeBanner = Instance.new("Frame")
+HomeBanner.Parent = HomePage
+HomeBanner.Size = UDim2.new(1, 0, 0, 115)
+HomeBanner.BackgroundColor3 = Theme.Panel
+HomeBanner.BorderSizePixel = 0
+HomeBanner.ClipsDescendants = true
 
-local HomeLogo = Instance.new("ImageLabel")
-HomeLogo.Parent = HomeCard
-HomeLogo.BackgroundTransparency = 1
-HomeLogo.Image = LOGO_ID
-HomeLogo.ScaleType = Enum.ScaleType.Fit
-HomeLogo.Position = UDim2.fromOffset(12, 17)
-HomeLogo.Size = UDim2.fromOffset(75, 75)
+Corner(HomeBanner, 10)
+Stroke(HomeBanner, Theme.Border, 1, 0.15)
 
-local HomeTitle = Label(
-    HomeCard,
+local BannerImage = Instance.new("ImageLabel")
+BannerImage.Parent = HomeBanner
+BannerImage.Size = UDim2.fromScale(1, 1)
+BannerImage.BackgroundTransparency = 1
+BannerImage.Image = BANNER_ID
+BannerImage.ScaleType = Enum.ScaleType.Crop
+BannerImage.ImageTransparency = 0.12
+
+local BannerOverlay = Instance.new("Frame")
+BannerOverlay.Parent = HomeBanner
+BannerOverlay.Size = UDim2.fromScale(1, 1)
+BannerOverlay.BackgroundColor3 = Theme.Background
+BannerOverlay.BackgroundTransparency = 0.35
+BannerOverlay.BorderSizePixel = 0
+
+local BannerTitle = Label(
+    BannerOverlay,
     "HOLLOW HUB",
-    15,
-    Theme.SilverLight,
+    20,
+    Theme.White,
     Enum.Font.GothamBlack
 )
 
-HomeTitle.Position = UDim2.fromOffset(100, 29)
-HomeTitle.Size = UDim2.new(1, -110, 0, 24)
+BannerTitle.Position = UDim2.fromOffset(15, 27)
+BannerTitle.Size = UDim2.new(1, -30, 0, 28)
+BannerTitle.ZIndex = 3
 
-local HomeSubtitle = Label(
-    HomeCard,
-    "YOUR DARK PREMIUM EXPERIENCE",
-    8,
-    Theme.Muted,
-    Enum.Font.GothamMedium
-)
-
-HomeSubtitle.Position = UDim2.fromOffset(101, 56)
-HomeSubtitle.Size = UDim2.new(1, -110, 0, 18)
-
-local HomeInfo = MakeCard(HomePage, 58)
-
-local HomeInfoText = Label(
-    HomeInfo,
-    "LINKS AND COMMUNITY INFORMATION WILL BE ADDED HERE.",
+local BannerSubtitle = Label(
+    BannerOverlay,
+    "MORE THAN JUST A HUB",
     9,
-    Theme.Muted,
+    Theme.SilverLight,
     Enum.Font.GothamMedium
 )
 
-HomeInfoText.Position = UDim2.fromOffset(13, 10)
-HomeInfoText.Size = UDim2.new(1, -26, 0, 38)
-HomeInfoText.TextWrapped = true
+BannerSubtitle.Position = UDim2.fromOffset(16, 58)
+BannerSubtitle.Size = UDim2.new(1, -30, 0, 20)
+BannerSubtitle.ZIndex = 3
+
+Section(HomePage, "INFORMATION")
+
+local HomeInfo = Instance.new("Frame")
+HomeInfo.Parent = HomePage
+HomeInfo.Size = UDim2.new(1, 0, 0, 62)
+HomeInfo.BackgroundColor3 = Theme.Panel
+HomeInfo.BorderSizePixel = 0
+
+Corner(HomeInfo, 8)
+Stroke(HomeInfo, Theme.Border, 1, 0.2)
+
+local InfoTitle = Label(
+    HomeInfo,
+    "HOLLOW HUB " .. HUB_VERSION,
+    11,
+    Theme.SilverLight,
+    Enum.Font.GothamBold
+)
+
+InfoTitle.Position = UDim2.fromOffset(12, 9)
+InfoTitle.Size = UDim2.new(1, -24, 0, 20)
+
+local InfoDescription = Label(
+    HomeInfo,
+    "External links and community information will appear here.",
+    9,
+    Theme.Muted
+)
+
+InfoDescription.Position = UDim2.fromOffset(12, 31)
+InfoDescription.Size = UDim2.new(1, -24, 0, 20)
+InfoDescription.TextWrapped = true
 
 --==============================================================
 -- PLAYER PAGE
+-- ONLY MONEY / GEMS / REBIRTHS / RUNTIME
 --==============================================================
-
-local PlayerPage = Pages.Player
 
 PageTitle(
     PlayerPage,
     "Player",
-    "LIVE PLAYER INFORMATION"
+    "PLAYER STATISTICS"
 )
 
-local function FormatNumber(value)
-    local number = tonumber(value)
+Section(PlayerPage, "CURRENT STATISTICS")
 
-    if not number then
-        return tostring(value or "N/A")
-    end
+local function CreateStatCard(title, initialValue, symbol)
+    local card = Instance.new("Frame")
+    card.Parent = PlayerPage
+    card.Size = UDim2.new(1, 0, 0, 66)
+    card.BackgroundColor3 = Theme.Panel
+    card.BorderSizePixel = 0
 
-    local formatted = tostring(math.floor(number))
-    local result = formatted
+    Corner(card, 9)
+    Stroke(card, Theme.Border, 1, 0.2)
 
-    while true do
-        local replaced, count = result:gsub(
-            "^(-?%d+)(%d%d%d)",
-            "%1,%2"
-        )
-
-        result = replaced
-
-        if count == 0 then
-            break
-        end
-    end
-
-    return result
-end
-
-local function NormalizeName(name)
-    return string.lower(
-        tostring(name):gsub("[%s_%-]", "")
-    )
-end
-
-local function FindPlayerStat(aliases)
-    local leaderstats = Player:FindFirstChild("leaderstats")
-
-    if leaderstats then
-        for _, alias in ipairs(aliases) do
-            local wanted = NormalizeName(alias)
-
-            for _, object in ipairs(leaderstats:GetChildren()) do
-                if NormalizeName(object.Name) == wanted then
-                    if object:IsA("ValueBase") then
-                        return object.Value, object
-                    end
-                end
-            end
-        end
-    end
-
-    for _, alias in ipairs(aliases) do
-        local attribute = Player:GetAttribute(alias)
-
-        if attribute ~= nil then
-            return attribute, nil
-        end
-    end
-
-    return nil, nil
-end
-
-local function CreatePlayerInfoCard(title, initialValue)
-    local card = MakeCard(PlayerPage, 67)
-
-    local titleLabel = Label(
+    local icon = Label(
         card,
-        string.upper(title),
+        symbol,
+        17,
+        Theme.Silver,
+        Enum.Font.GothamBold
+    )
+
+    icon.Position = UDim2.fromOffset(13, 0)
+    icon.Size = UDim2.fromOffset(28, 66)
+    icon.TextXAlignment = Enum.TextXAlignment.Center
+
+    local name = Label(
+        card,
+        title,
         9,
         Theme.Muted,
         Enum.Font.GothamBold
     )
 
-    titleLabel.Position = UDim2.fromOffset(13, 9)
-    titleLabel.Size = UDim2.new(1, -26, 0, 16)
+    name.Position = UDim2.fromOffset(50, 10)
+    name.Size = UDim2.new(1, -65, 0, 17)
 
-    local valueLabel = Label(
+    local value = Label(
         card,
-        initialValue or "LOADING...",
-        17,
+        initialValue or "Loading...",
+        15,
         Theme.SilverLight,
         Enum.Font.GothamBlack
     )
 
-    valueLabel.Position = UDim2.fromOffset(13, 29)
-    valueLabel.Size = UDim2.new(1, -26, 0, 27)
+    value.Position = UDim2.fromOffset(50, 29)
+    value.Size = UDim2.new(1, -65, 0, 25)
 
-    return card, valueLabel
+    return value
 end
 
-local _, MoneyValue = CreatePlayerInfoCard(
-    "Money",
-    "LOADING..."
-)
+local MoneyValue = CreateStatCard("MONEY", "...", "$")
+local GemsValue = CreateStatCard("GEMS", "...", "◆")
+local RebirthValue = CreateStatCard("REBIRTHS", "...", "↻")
+local RuntimeValue = CreateStatCard("SESSION TIME", "00:00:00", "◷")
 
-local _, GemsValue = CreatePlayerInfoCard(
-    "Gems",
-    "LOADING..."
-)
+--==============================================================
+-- STAT DISCOVERY
+--==============================================================
 
-local _, RebirthValue = CreatePlayerInfoCard(
-    "Rebirths",
-    "LOADING..."
-)
+local function FindStatValue(names)
+    local containers = {
+        Player:FindFirstChild("leaderstats"),
+        Player:FindFirstChild("Data"),
+        Player:FindFirstChild("Stats")
+    }
 
-local _, RuntimeValue = CreatePlayerInfoCard(
-    "Script Runtime",
-    "00:00:00"
-)
+    for _, container in ipairs(containers) do
+        if container then
+            for _, name in ipairs(names) do
+                local value = container:FindFirstChild(name, true)
+
+                if value and (
+                    value:IsA("IntValue")
+                    or value:IsA("NumberValue")
+                    or value:IsA("StringValue")
+                ) then
+                    return value
+                end
+            end
+        end
+    end
+
+    return nil
+end
+
+local function ReadStat(names)
+    local valueObject = FindStatValue(names)
+
+    if not valueObject then
+        return "N/A"
+    end
+
+    local value = valueObject.Value
+
+    if type(value) == "number" then
+        return tostring(math.floor(value))
+    end
+
+    return tostring(value)
+end
 
 local function FormatRuntime(seconds)
     seconds = math.max(0, math.floor(seconds))
@@ -1222,60 +1283,56 @@ local function FormatRuntime(seconds)
     )
 end
 
-local function UpdatePlayerInformation()
-    -- Money aliases include Steps as a fallback for games
-    -- where the primary currency is represented by Steps.
-    local money = FindPlayerStat({
+local function UpdatePlayerStats()
+    MoneyValue.Text = ReadStat({
         "Money",
-        "Cash",
         "Coins",
-        "Currency",
-        "Steps"
+        "Cash",
+        "Gold"
     })
 
-    local gems = FindPlayerStat({
+    GemsValue.Text = ReadStat({
         "Gems",
-        "Gem"
+        "Gem",
+        "Crystals"
     })
 
-    local rebirths = FindPlayerStat({
+    RebirthValue.Text = ReadStat({
         "Rebirths",
         "Rebirth",
         "RebirthCount"
     })
-
-    MoneyValue.Text = money ~= nil
-        and FormatNumber(money)
-        or "NOT FOUND"
-
-    GemsValue.Text = gems ~= nil
-        and FormatNumber(gems)
-        or "NOT FOUND"
-
-    RebirthValue.Text = rebirths ~= nil
-        and FormatNumber(rebirths)
-        or "NOT FOUND"
 
     RuntimeValue.Text = FormatRuntime(
         os.clock() - SCRIPT_START_TIME
     )
 end
 
--- Update values periodically without using Heartbeat.
-task.spawn(function()
-    while not HubClosed do
-        UpdatePlayerInformation()
+UpdatePlayerStats()
+
+TrackConnection(RunService.Heartbeat:Connect(function()
+    if HubClosed then
+        return
+    end
+
+    if math.floor(os.clock()) % 2 == 0 then
+        UpdatePlayerStats()
         task.wait(1)
     end
-end)
-
-UpdatePlayerInformation()
+end))
 
 --==============================================================
 -- INITIAL PAGE
 --==============================================================
 
-SetPage("Home")
+SelectPage("Home")
+
+Notify(
+    "HOLLOW HUB",
+    "Interface loaded successfully.",
+    3,
+    "success"
+)
 
 --==============================================================
 -- END OF PART 2/5
@@ -1288,7 +1345,6 @@ SetPage("Home")
 --==============================================================
 
 local AutoFarmPage = Pages["Auto Farm"]
-
 PageTitle(
     AutoFarmPage,
     "Auto Farm",
@@ -1311,7 +1367,6 @@ local farmState = {
 local farmButtons = {}
 local runningLoops = {}
 local loopGeneration = {}
-
 local farmIntervals = {
     Orbs = 0.5,
     Hoops = 1,
@@ -1591,7 +1646,6 @@ local function CreateFarmCard(name, description)
     subtitle.Size = UDim2.new(0.58, 0, 0, 17)
 
     local button = MakeButton(card, "OFF", 34)
-
     button.Position = UDim2.new(1, -85, 0.5, -17)
     button.Size = UDim2.fromOffset(73, 34)
 
@@ -1862,15 +1916,16 @@ SaveConfig()
 -- END OF PART 3/5
 --==============================================================
 --==============================================================
--- HOLLOW HUB v1.0 | PART 4/5
--- TELEPORT / SERVER HOP / SETTINGS
+-- HOLLOW HUB v1.2 | PART 4/5
+-- TELEPORT / SETTINGS
+-- NO SPEED JUNGLE
 --==============================================================
 
 --==============================================================
 -- TELEPORT PAGE
 --==============================================================
 
-local TeleportPage = Pages.Teleport
+local TeleportPage = Pages["Teleport"]
 
 PageTitle(
     TeleportPage,
@@ -1891,7 +1946,7 @@ local TeleportStatusText = Label(
 TeleportStatusText.Position = UDim2.fromOffset(12, 16)
 TeleportStatusText.Size = UDim2.new(1, -24, 0, 22)
 
-Section(TeleportPage, "CITY DESTINATIONS")
+Section(TeleportPage, "DESTINATIONS")
 
 --==============================================================
 -- TELEPORT TARGETS
@@ -1909,9 +1964,8 @@ local function GetTeleportTarget(name)
     end
 
     local targets = {
-        ["Magma City"] = "infernoCaveToMagmaCity",
-        ["Speed Jungle"] = "jungleCaveToSpeedJungle",
-        ["Snow City"] = "mysteriousCaveToSnowCity",
+        ["Magma"] = "infernoCaveToMagmaCity",
+        ["Snow"] = "mysteriousCaveToSnowCity",
         ["Legends Highway"] = "electroCaveToLegendsHighway"
     }
 
@@ -1967,14 +2021,6 @@ local function TeleportTo(destination)
     if not root then
         TeleportStatusText.Text = "●  CHARACTER NOT FOUND"
         TeleportStatusText.TextColor3 = Theme.Red
-
-        Notify(
-            "TELEPORT",
-            "Character not found",
-            3,
-            "error"
-        )
-
         return
     end
 
@@ -1998,14 +2044,7 @@ local function TeleportTo(destination)
         TeleportStatusText.Text = "●  TELEPORT FAILED"
         TeleportStatusText.TextColor3 = Theme.Red
 
-        warn("HOLLOW HUB Teleport:", errorMessage)
-
-        Notify(
-            "TELEPORT ERROR",
-            "Unable to teleport",
-            3,
-            "error"
-        )
+        warn("[HOLLOW HUB] Teleport:", errorMessage)
     end
 end
 
@@ -2019,15 +2058,11 @@ local destinations = {
         Description = "Main city spawn"
     },
     {
-        Name = "Magma City",
+        Name = "Magma",
         Description = "Magma world"
     },
     {
-        Name = "Speed Jungle",
-        Description = "Jungle world"
-    },
-    {
-        Name = "Snow City",
+        Name = "Snow",
         Description = "Snow world"
     },
     {
@@ -2061,7 +2096,6 @@ for _, destination in ipairs(destinations) do
     subtitle.Size = UDim2.new(0.55, 0, 0, 17)
 
     local button = MakeButton(card, "GO  →", 34)
-
     button.Position = UDim2.new(1, -85, 0.5, -17)
     button.Size = UDim2.fromOffset(73, 34)
 
@@ -2071,12 +2105,25 @@ for _, destination in ipairs(destinations) do
 end
 
 --==============================================================
+-- SETTINGS PAGE
+-- ONLY SERVER HOP + FPS BOOST
+--==============================================================
+
+local SettingsPage = Pages["Settings"]
+
+PageTitle(
+    SettingsPage,
+    "Settings",
+    "PERFORMANCE CONTROL"
+)
+
+--==============================================================
 -- SERVER HOP
 --==============================================================
 
-Section(TeleportPage, "SERVER CONTROL")
+Section(SettingsPage, "SERVER CONTROL")
 
-local ServerCard = MakeCard(TeleportPage, 90)
+local ServerCard = MakeCard(SettingsPage, 90)
 
 local ServerTitle = Label(
     ServerCard,
@@ -2090,7 +2137,7 @@ ServerTitle.Position = UDim2.fromOffset(12, 8)
 
 local ServerDescription = Label(
     ServerCard,
-    "Find another available public server",
+    "Find a less populated public server",
     9,
     Theme.Muted
 )
@@ -2116,94 +2163,83 @@ TrackConnection(ServerHopButton.Activated:Connect(function()
     hopping = true
     ServerHopButton.Text = "SEARCHING..."
 
-    Notify(
-        "SERVER HOP",
-        "Searching for another server...",
-        2,
-        "info"
-    )
+    task.spawn(function()
+        local success, result = pcall(function()
+            local url =
+                "https://games.roblox.com/v1/games/"
+                .. tostring(game.PlaceId)
+                .. "/servers/Public?sortOrder=Asc&limit=100"
 
-    local success, result = pcall(function()
-        local url =
-            "https://games.roblox.com/v1/games/"
-            .. tostring(game.PlaceId)
-            .. "/servers/Public?sortOrder=Asc&limit=100"
+            local response = game:HttpGet(url)
+            local data = HttpService:JSONDecode(response)
 
-        local response = game:HttpGet(url)
-        local data = HttpService:JSONDecode(response)
+            local candidates = {}
 
-        local candidates = {}
-
-        for _, server in ipairs(data.data or {}) do
-            if server.id ~= game.JobId
-            and server.playing < server.maxPlayers then
-                table.insert(candidates, server.id)
+            for _, server in ipairs(data.data or {}) do
+                if server.id ~= game.JobId
+                and server.playing < server.maxPlayers then
+                    table.insert(candidates, {
+                        id = server.id,
+                        players = server.playing
+                    })
+                end
             end
+
+            if #candidates == 0 then
+                error("No available servers found")
+            end
+
+            -- Prefer the least populated servers.
+            table.sort(candidates, function(a, b)
+                return a.players < b.players
+            end)
+
+            local serverId = candidates[1].id
+
+            TeleportService:TeleportToPlaceInstance(
+                game.PlaceId,
+                serverId,
+                Player
+            )
+        end)
+
+        if not success then
+            ServerHopButton.Text = "FAILED"
+
+            warn("[HOLLOW HUB] Server Hop:", result)
+
+            Notify(
+                "SERVER HOP ERROR",
+                tostring(result),
+                3,
+                "error"
+            )
+
+            task.wait(2)
+
+            if ServerHopButton.Parent and not HubClosed then
+                ServerHopButton.Text = "HOP"
+            end
+        else
+            ServerHopButton.Text = "CONNECTING..."
+
+            Notify(
+                "SERVER HOP",
+                "Connecting to another server...",
+                3,
+                "success"
+            )
         end
 
-        if #candidates == 0 then
-            error("No available servers found")
-        end
-
-        local serverId = candidates[
-            math.random(1, #candidates)
-        ]
-
-        TeleportService:TeleportToPlaceInstance(
-            game.PlaceId,
-            serverId,
-            Player
-        )
+        hopping = false
     end)
-
-    if not success then
-        ServerHopButton.Text = "FAILED"
-
-        warn("HOLLOW HUB Server Hop:", result)
-
-        Notify(
-            "SERVER HOP ERROR",
-            tostring(result),
-            3,
-            "error"
-        )
-    else
-        ServerHopButton.Text = "CONNECTING..."
-
-        Notify(
-            "SERVER HOP",
-            "Connecting to another server...",
-            3,
-            "success"
-        )
-    end
-
-    task.wait(2)
-
-    hopping = false
-
-    if ServerHopButton.Parent and not HubClosed then
-        ServerHopButton.Text = "HOP"
-    end
 end))
 
 --==============================================================
--- SETTINGS PAGE
+-- FPS BOOST
 --==============================================================
-
-local SettingsPage = Pages.Settings
-
-PageTitle(
-    SettingsPage,
-    "Settings",
-    "PERFORMANCE AND VISUAL CONTROL"
-)
 
 Section(SettingsPage, "PERFORMANCE")
-
---==============================================================
--- FPS BOOST CARD
---==============================================================
 
 local FPSCard = MakeCard(SettingsPage, 85)
 
@@ -2240,7 +2276,6 @@ FPSButton.Size = UDim2.fromOffset(93, 34)
 --==============================================================
 
 local fpsEnabled = false
-
 local savedLighting = {}
 local savedEffects = {}
 local savedParts = {}
@@ -2398,538 +2433,286 @@ if HubConfig.FPSBoost then
 end
 
 --==============================================================
--- NOTIFICATION SETTINGS
---==============================================================
-
-Section(SettingsPage, "INTERFACE")
-
-local NotificationCard = MakeCard(SettingsPage, 75)
-
-local NotificationTitle = Label(
-    NotificationCard,
-    "NOTIFICATIONS",
-    12,
-    Theme.SilverLight,
-    Enum.Font.GothamBold
-)
-
-NotificationTitle.Position = UDim2.fromOffset(12, 9)
-
-local NotificationDescription = Label(
-    NotificationCard,
-    "Show system notifications",
-    9,
-    Theme.Muted
-)
-
-NotificationDescription.Position = UDim2.fromOffset(12, 34)
-
-local NotificationButton = MakeButton(
-    NotificationCard,
-    HubConfig.Notifications and "ON" or "OFF",
-    32
-)
-
-NotificationButton.Position = UDim2.new(1, -82, 0.5, -16)
-NotificationButton.Size = UDim2.fromOffset(70, 32)
-
-TrackConnection(NotificationButton.Activated:Connect(function()
-    HubConfig.Notifications = not HubConfig.Notifications
-
-    NotificationButton.Text = HubConfig.Notifications
-        and "ON"
-        or "OFF"
-
-    SaveConfig()
-
-    if HubConfig.Notifications then
-        Notify(
-            "NOTIFICATIONS",
-            "Notifications enabled",
-            2,
-            "success"
-        )
-    end
-end))
-
---==============================================================
--- CONFIGURATION STATUS
---==============================================================
-
-Section(SettingsPage, "CONFIGURATION")
-
-local ConfigCard = MakeCard(SettingsPage, 70)
-
-local ConfigTitle = Label(
-    ConfigCard,
-    "CONFIGURATION",
-    12,
-    Theme.SilverLight,
-    Enum.Font.GothamBold
-)
-
-ConfigTitle.Position = UDim2.fromOffset(12, 8)
-
-local ConfigStatusText = Label(
-    ConfigCard,
-    ConfigAvailable
-        and "File storage available"
-        or "Executor file functions unavailable",
-    9,
-    Theme.Muted
-)
-
-ConfigStatusText.Position = UDim2.fromOffset(12, 33)
-
-local SaveConfigButton = MakeButton(
-    ConfigCard,
-    "SAVE",
-    32
-)
-
-SaveConfigButton.Position = UDim2.new(1, -82, 0.5, -16)
-SaveConfigButton.Size = UDim2.fromOffset(70, 32)
-
-TrackConnection(SaveConfigButton.Activated:Connect(function()
-    local success = SaveConfig()
-
-    if success then
-        ConfigStatusText.Text = "Configuration saved successfully"
-
-        Notify(
-            "CONFIGURATION",
-            "Settings saved",
-            2.5,
-            "success"
-        )
-    else
-        ConfigStatusText.Text = "File storage unavailable"
-
-        Notify(
-            "CONFIGURATION",
-            "Executor does not support file saving",
-            3,
-            "error"
-        )
-    end
-end))
-
---==============================================================
 -- END OF PART 4/5
 -- NEXT: PART 5/5 - FLOATING / INTRO / CLOSE
 --==============================================================
 --==============================================================
--- HOLLOW HUB v1.0 | PART 5/5
+-- HOLLOW HUB v1.2 | PART 5/5
 -- FLOATING LOGO / INTRO / MINIMIZE / CLOSE
 --==============================================================
 
 --==============================================================
--- FLOATING LOGO GUI
+-- FLOATING GUI
 --==============================================================
 
 local FloatingGui = Instance.new("ScreenGui")
 FloatingGui.Name = "HollowHubFloating"
 FloatingGui.ResetOnSpawn = false
 FloatingGui.IgnoreGuiInset = true
-FloatingGui.DisplayOrder = 1001
-FloatingGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+FloatingGui.DisplayOrder = 1000
 FloatingGui.Parent = PlayerGui
 
 local FloatingButton = Instance.new("ImageButton")
-FloatingButton.Name = "HollowFloatingButton"
+FloatingButton.Name = "HollowFloatingLogo"
 FloatingButton.Parent = FloatingGui
-FloatingButton.Size = UDim2.fromOffset(56, 56)
-FloatingButton.Position = UDim2.new(0, 18, 0.5, -28)
+FloatingButton.Size = UDim2.fromOffset(55, 55)
+FloatingButton.Position = UDim2.new(0, 18, 0.55, 0)
 FloatingButton.BackgroundColor3 = Theme.Panel
 FloatingButton.BackgroundTransparency = 0.05
+FloatingButton.BorderSizePixel = 0
 FloatingButton.Image = LOGO_ID
 FloatingButton.ScaleType = Enum.ScaleType.Fit
-FloatingButton.AutoButtonColor = false
 FloatingButton.Visible = false
-FloatingButton.ZIndex = 20
+FloatingButton.AutoButtonColor = false
 
-Corner(FloatingButton, 18)
-
-Stroke(
-    FloatingButton,
-    Theme.Chrome,
-    1.5,
-    0.12
-)
-
-Gradient(
-    FloatingButton,
-    Theme.Silver,
-    Theme.Panel,
-    45
-)
+Corner(FloatingButton, 16)
+Stroke(FloatingButton, Theme.Chrome, 1.5, 0.15)
 
 --==============================================================
--- FLOATING BUTTON DRAG
+-- FLOATING DRAG SYSTEM
 --==============================================================
 
-local floatingDragging = false
-local floatingMoved = false
-local floatingDragStart = nil
-local floatingStartPosition = nil
-local floatingInput = nil
+local dragging = false
+local dragInput
+local dragStart
+local startPosition
 
-local function IsFloatingInput(input)
-    return input.UserInputType == Enum.UserInputType.MouseButton1
-        or input.UserInputType == Enum.UserInputType.Touch
+local function UpdateFloatingDrag(input)
+    local delta = input.Position - dragStart
+
+    FloatingButton.Position = UDim2.new(
+        startPosition.X.Scale,
+        startPosition.X.Offset + delta.X,
+        startPosition.Y.Scale,
+        startPosition.Y.Offset + delta.Y
+    )
 end
 
 TrackConnection(FloatingButton.InputBegan:Connect(function(input)
-    if not IsFloatingInput(input) then
-        return
-    end
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
 
-    floatingDragging = true
-    floatingMoved = false
-    floatingDragStart = input.Position
-    floatingStartPosition = FloatingButton.Position
-    floatingInput = input
+        dragging = true
+        dragStart = input.Position
+        startPosition = FloatingButton.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end))
+
+TrackConnection(FloatingButton.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
 end))
 
 TrackConnection(UIS.InputChanged:Connect(function(input)
-    if not floatingDragging or not floatingDragStart then
-        return
-    end
-
-    local isMouseMovement =
+    if dragging and (
         input.UserInputType == Enum.UserInputType.MouseMovement
-
-    local isTouchMovement =
-        input.UserInputType == Enum.UserInputType.Touch
-        and input == floatingInput
-
-    if not isMouseMovement and not isTouchMovement then
-        return
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        UpdateFloatingDrag(input)
     end
-
-    local delta = input.Position - floatingDragStart
-
-    if math.abs(delta.X) > 5 or math.abs(delta.Y) > 5 then
-        floatingMoved = true
-    end
-
-    if floatingMoved then
-        FloatingButton.Position = UDim2.new(
-            floatingStartPosition.X.Scale,
-            floatingStartPosition.X.Offset + delta.X,
-            floatingStartPosition.Y.Scale,
-            floatingStartPosition.Y.Offset + delta.Y
-        )
-    end
-end))
-
-TrackConnection(UIS.InputEnded:Connect(function(input)
-    if not floatingDragging then
-        return
-    end
-
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-    or input.UserInputType == Enum.UserInputType.Touch then
-        floatingDragging = false
-        floatingInput = nil
-    end
-end))
-
---==============================================================
--- RESTORE HUB
---==============================================================
-
-local minimized = false
-
-local function RestoreHub()
-    if HubClosed or not minimized then
-        return
-    end
-
-    minimized = false
-    FloatingButton.Visible = false
-
-    Main.Visible = true
-    Main.Size = UDim2.fromOffset(0, 0)
-
-    Tween(
-        Main,
-        {
-            Size = CurrentMainSize
-        },
-        0.35,
-        Enum.EasingStyle.Back,
-        Enum.EasingDirection.Out
-    )
-
-    Notify(
-        "HOLLOW HUB",
-        "Panel restored",
-        2,
-        "info"
-    )
-end
-
-TrackConnection(FloatingButton.Activated:Connect(function()
-    if floatingMoved then
-        floatingMoved = false
-        return
-    end
-
-    RestoreHub()
 end))
 
 --==============================================================
 -- MINIMIZE
 --==============================================================
 
-TrackConnection(MinimizeButton.Activated:Connect(function()
-    if HubClosed or minimized then
+local minimized = false
+
+local function MinimizeHub()
+    if minimized or HubClosed then
         return
     end
 
     minimized = true
 
-    local closeTween = Tween(
-        Main,
-        {
-            Size = UDim2.fromOffset(0, 0)
-        },
-        0.22,
-        Enum.EasingStyle.Quad,
-        Enum.EasingDirection.In
-    )
-
-    TrackConnection(closeTween.Completed:Connect(function()
-        if HubClosed or not minimized then
-            return
-        end
-
-        Main.Visible = false
-        FloatingButton.Visible = true
-    end))
-end))
-
---==============================================================
--- CLOSE HUB
---==============================================================
-
-local closing = false
-
-local function CloseHub()
-    if closing or HubClosed then
-        return
-    end
-
-    closing = true
-    HubClosed = true
-
-    if StopAllFarms then
-        StopAllFarms()
-    end
-
-    if RestoreFPSBoost then
-        RestoreFPSBoost()
-    end
-
-    if SaveConfig then
-        SaveConfig()
-    end
-
-    FloatingButton.Visible = false
-
-    local closeTween = Tween(
+    local tween = Tween(
         Main,
         {
             Size = UDim2.fromOffset(0, 0),
             BackgroundTransparency = 1
         },
         0.25,
-        Enum.EasingStyle.Quad,
+        Enum.EasingStyle.Back,
         Enum.EasingDirection.In
     )
 
-    TrackConnection(closeTween.Completed:Connect(function()
-        CleanupConnections()
+    tween.Completed:Wait()
 
-        if FloatingGui then
-            FloatingGui:Destroy()
-        end
+    if HubClosed then
+        return
+    end
 
-        if ScreenGui then
-            ScreenGui:Destroy()
-        end
-    end))
+    Main.Visible = false
+    Main.Size = CurrentMainSize
+    Main.BackgroundTransparency = 0
+
+    FloatingButton.Visible = true
+end
+
+local function RestoreHub()
+    if not minimized or HubClosed then
+        return
+    end
+
+    minimized = false
+
+    FloatingButton.Visible = false
+
+    Main.Visible = true
+    Main.Size = UDim2.fromOffset(0, 0)
+    Main.BackgroundTransparency = 1
+
+    Tween(
+        Main,
+        {
+            Size = CurrentMainSize,
+            BackgroundTransparency = 0
+        },
+        0.3,
+        Enum.EasingStyle.Back,
+        Enum.EasingDirection.Out
+    )
+end
+
+TrackConnection(MinimizeButton.Activated:Connect(MinimizeHub))
+
+TrackConnection(FloatingButton.Activated:Connect(function()
+    RestoreHub()
+end))
+
+--==============================================================
+-- CLOSE HUB
+--==============================================================
+
+local function CloseHub()
+    if HubClosed then
+        return
+    end
+
+    HubClosed = true
+
+    -- Stop all farms.
+    if StopAllFarms then
+        pcall(StopAllFarms)
+    end
+
+    -- Restore FPS settings.
+    if RestoreFPSBoost then
+        pcall(RestoreFPSBoost)
+    end
+
+    -- Save configuration.
+    if SaveConfig then
+        pcall(SaveConfig)
+    end
+
+    -- Disconnect tracked connections.
+    CleanupConnections()
+
+    -- Destroy interfaces.
+    if FloatingGui and FloatingGui.Parent then
+        FloatingGui:Destroy()
+    end
+
+    if ScreenGui and ScreenGui.Parent then
+        ScreenGui:Destroy()
+    end
+
+    print("[HOLLOW HUB] Closed successfully.")
 end
 
 TrackConnection(CloseButton.Activated:Connect(CloseHub))
+
+--==============================================================
+-- MAIN WINDOW DRAG
+--==============================================================
+
+local mainDragging = false
+local mainDragStart
+local mainStartPosition
+
+TrackConnection(Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        mainDragging = true
+        mainDragStart = input.Position
+        mainStartPosition = Main.Position
+    end
+end))
+
+TrackConnection(Header.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        mainDragging = false
+    end
+end))
+
+TrackConnection(UIS.InputChanged:Connect(function(input)
+    if mainDragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+
+        local delta = input.Position - mainDragStart
+
+        Main.Position = UDim2.new(
+            mainStartPosition.X.Scale,
+            mainStartPosition.X.Offset + delta.X,
+            mainStartPosition.Y.Scale,
+            mainStartPosition.Y.Offset + delta.Y
+        )
+    end
+end))
 
 --==============================================================
 -- INTRO ANIMATION
 --==============================================================
 
 Main.Visible = true
+Main.Size = UDim2.fromOffset(580, 370)
 Main.BackgroundTransparency = 1
-Main.Size = UDim2.fromOffset(0, 0)
 
-FloatingButton.Visible = false
-
-local IntroOverlay = Instance.new("Frame")
-IntroOverlay.Name = "HollowIntro"
-IntroOverlay.Parent = ScreenGui
-IntroOverlay.Size = UDim2.fromScale(1, 1)
-IntroOverlay.BackgroundColor3 = Theme.Background
-IntroOverlay.BackgroundTransparency = 0
-IntroOverlay.BorderSizePixel = 0
-IntroOverlay.ZIndex = 100
-
-local IntroLogo = Instance.new("ImageLabel")
-IntroLogo.Parent = IntroOverlay
-IntroLogo.AnchorPoint = Vector2.new(0.5, 0.5)
-IntroLogo.Position = UDim2.fromScale(0.5, 0.43)
-IntroLogo.Size = UDim2.fromOffset(110, 110)
-IntroLogo.BackgroundTransparency = 1
-IntroLogo.Image = LOGO_ID
-IntroLogo.ScaleType = Enum.ScaleType.Fit
-IntroLogo.ZIndex = 101
-
-local IntroTitle = Instance.new("TextLabel")
-IntroTitle.Parent = IntroOverlay
-IntroTitle.AnchorPoint = Vector2.new(0.5, 0.5)
-IntroTitle.Position = UDim2.fromScale(0.5, 0.59)
-IntroTitle.Size = UDim2.new(0.8, 0, 0, 34)
-IntroTitle.BackgroundTransparency = 1
-IntroTitle.Text = "HOLLOW HUB"
-IntroTitle.TextColor3 = Theme.SilverLight
-IntroTitle.TextSize = 21
-IntroTitle.Font = Enum.Font.GothamBlack
-IntroTitle.ZIndex = 101
-
-local IntroVersion = Instance.new("TextLabel")
-IntroVersion.Parent = IntroOverlay
-IntroVersion.AnchorPoint = Vector2.new(0.5, 0.5)
-IntroVersion.Position = UDim2.fromScale(0.5, 0.65)
-IntroVersion.Size = UDim2.new(0.8, 0, 0, 22)
-IntroVersion.BackgroundTransparency = 1
-IntroVersion.Text = "BLACK CHROME  •  PREMIUM"
-IntroVersion.TextColor3 = Theme.Muted
-IntroVersion.TextSize = 9
-IntroVersion.Font = Enum.Font.GothamMedium
-IntroVersion.ZIndex = 101
-
-IntroLogo.ImageTransparency = 1
-IntroTitle.TextTransparency = 1
-IntroVersion.TextTransparency = 1
-
-local introIn = Tween(
-    IntroLogo,
+Tween(
+    Main,
     {
-        ImageTransparency = 0,
-        Size = UDim2.fromOffset(125, 125)
+        Size = CurrentMainSize,
+        BackgroundTransparency = 0
     },
-    0.55,
+    0.45,
     Enum.EasingStyle.Back,
     Enum.EasingDirection.Out
 )
-
-Tween(
-    IntroTitle,
-    {
-        TextTransparency = 0
-    },
-    0.45
-)
-
-Tween(
-    IntroVersion,
-    {
-        TextTransparency = 0
-    },
-    0.55
-)
-
-introIn.Completed:Wait()
-
-if not HubClosed then
-    task.wait(0.65)
-
-    local overlayOut = Tween(
-        IntroOverlay,
-        {
-            BackgroundTransparency = 1
-        },
-        0.35
-    )
-
-    Tween(
-        IntroLogo,
-        {
-            ImageTransparency = 1
-        },
-        0.25
-    )
-
-    Tween(
-        IntroTitle,
-        {
-            TextTransparency = 1
-        },
-        0.25
-    )
-
-    Tween(
-        IntroVersion,
-        {
-            TextTransparency = 1
-        },
-        0.25
-    )
-
-    overlayOut.Completed:Wait()
-
-    if IntroOverlay and IntroOverlay.Parent then
-        IntroOverlay:Destroy()
-    end
-
-    if not HubClosed then
-        Main.BackgroundTransparency = 0
-        Main.Size = UDim2.fromOffset(0, 0)
-
-        Tween(
-            Main,
-            {
-                Size = CurrentMainSize
-            },
-            0.45,
-            Enum.EasingStyle.Back,
-            Enum.EasingDirection.Out
-        )
-    end
-end
 
 --==============================================================
 -- FINAL INITIALIZATION
 --==============================================================
 
-if not HubClosed then
-    Main.Visible = true
-    minimized = false
+task.delay(0.5, function()
+    if not HubClosed then
+        Notify(
+            "HOLLOW HUB",
+            "All systems initialized.",
+            3,
+            "success"
+        )
+    end
+end)
 
-    Notify(
-        "HOLLOW HUB v1.0",
-        "Premium interface loaded successfully",
-        3,
-        "success"
-    )
-end
-
-print("====================================")
-print(" HOLLOW HUB v1.0 PREMIUM")
-print(" BLACK CHROME EDITION")
-print(" ANDROID + DELTA")
-print(" ALL 5 PARTS LOADED")
-print("====================================")
+print("========================================")
+print("       HOLLOW HUB " .. HUB_VERSION)
+print("       ALL PARTS LOADED")
+print("========================================")
 
 --==============================================================
--- END OF HOLLOW HUB v1.0 PREMIUM
+-- END OF PART 5/5
+-- HOLLOW HUB INITIALIZATION COMPLETE
 --==============================================================
