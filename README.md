@@ -1,3 +1,253 @@
+--==============================================================
+-- HOLLOW HUB v1.2 | PART 0/5
+-- KEY AUTHENTICATION
+-- API: RAILWAY
+--==============================================================
+
+do
+    local Players = game:GetService("Players")
+    local HttpService = game:GetService("HttpService")
+    local TweenService = game:GetService("TweenService")
+
+    local Player = Players.LocalPlayer
+    local PlayerGui = Player:WaitForChild("PlayerGui")
+
+    local API_URL =
+        "https://lol-production-19025726.up.railway.app/v1/keys/validate"
+
+    local Authorized = false
+    local Checking = false
+
+    -- Executor HTTP request
+    local requestFunction =
+        (syn and syn.request)
+        or (http and http.request)
+        or http_request
+        or request
+
+    -- Authentication interface
+    local KeyGui = Instance.new("ScreenGui")
+    KeyGui.Name = "HollowHubKeySystem"
+    KeyGui.ResetOnSpawn = false
+    KeyGui.IgnoreGuiInset = true
+    KeyGui.DisplayOrder = 999
+    KeyGui.Parent = PlayerGui
+
+    local Background = Instance.new("Frame")
+    Background.Size = UDim2.fromScale(1, 1)
+    Background.BackgroundColor3 = Color3.fromRGB(3, 3, 5)
+    Background.BorderSizePixel = 0
+    Background.Parent = KeyGui
+
+    local Panel = Instance.new("Frame")
+    Panel.AnchorPoint = Vector2.new(0.5, 0.5)
+    Panel.Position = UDim2.fromScale(0.5, 0.5)
+    Panel.Size = UDim2.new(0.9, 0, 0, 250)
+    Panel.BackgroundColor3 = Color3.fromRGB(13, 13, 17)
+    Panel.BorderSizePixel = 0
+    Panel.Parent = Background
+
+    local PanelCorner = Instance.new("UICorner")
+    PanelCorner.CornerRadius = UDim.new(0, 12)
+    PanelCorner.Parent = Panel
+
+    local PanelStroke = Instance.new("UIStroke")
+    PanelStroke.Color = Color3.fromRGB(145, 145, 158)
+    PanelStroke.Transparency = 0.35
+    PanelStroke.Thickness = 1
+    PanelStroke.Parent = Panel
+
+    local Title = Instance.new("TextLabel")
+    Title.Position = UDim2.fromOffset(15, 18)
+    Title.Size = UDim2.new(1, -30, 0, 30)
+    Title.BackgroundTransparency = 1
+    Title.Text = "HOLLOW HUB"
+    Title.TextColor3 = Color3.fromRGB(235, 235, 242)
+    Title.Font = Enum.Font.GothamBlack
+    Title.TextSize = 21
+    Title.Parent = Panel
+
+    local Subtitle = Instance.new("TextLabel")
+    Subtitle.Position = UDim2.fromOffset(15, 52)
+    Subtitle.Size = UDim2.new(1, -30, 0, 20)
+    Subtitle.BackgroundTransparency = 1
+    Subtitle.Text = "LICENSE AUTHENTICATION"
+    Subtitle.TextColor3 = Color3.fromRGB(135, 135, 148)
+    Subtitle.Font = Enum.Font.GothamMedium
+    Subtitle.TextSize = 10
+    Subtitle.Parent = Panel
+
+    local KeyBox = Instance.new("TextBox")
+    KeyBox.Position = UDim2.new(0.06, 0, 0, 95)
+    KeyBox.Size = UDim2.new(0.88, 0, 0, 43)
+    KeyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 31)
+    KeyBox.BorderSizePixel = 0
+    KeyBox.PlaceholderText = "HOLLOW-XXXXXX-XXXXXX-XXXXXX"
+    KeyBox.PlaceholderColor3 = Color3.fromRGB(110, 110, 120)
+    KeyBox.Text = ""
+    KeyBox.TextColor3 = Color3.fromRGB(240, 240, 245)
+    KeyBox.Font = Enum.Font.Gotham
+    KeyBox.TextSize = 12
+    KeyBox.ClearTextOnFocus = false
+    KeyBox.TextXAlignment = Enum.TextXAlignment.Center
+    KeyBox.Parent = Panel
+
+    local BoxCorner = Instance.new("UICorner")
+    BoxCorner.CornerRadius = UDim.new(0, 7)
+    BoxCorner.Parent = KeyBox
+
+    local VerifyButton = Instance.new("TextButton")
+    VerifyButton.Position = UDim2.new(0.06, 0, 0, 151)
+    VerifyButton.Size = UDim2.new(0.88, 0, 0, 40)
+    VerifyButton.BackgroundColor3 = Color3.fromRGB(190, 190, 200)
+    VerifyButton.BorderSizePixel = 0
+    VerifyButton.Text = "VERIFY KEY"
+    VerifyButton.TextColor3 = Color3.fromRGB(10, 10, 13)
+    VerifyButton.Font = Enum.Font.GothamBold
+    VerifyButton.TextSize = 12
+    VerifyButton.Parent = Panel
+
+    local ButtonCorner = Instance.new("UICorner")
+    ButtonCorner.CornerRadius = UDim.new(0, 7)
+    ButtonCorner.Parent = VerifyButton
+
+    local Status = Instance.new("TextLabel")
+    Status.Position = UDim2.new(0.06, 0, 0, 201)
+    Status.Size = UDim2.new(0.88, 0, 0, 25)
+    Status.BackgroundTransparency = 1
+    Status.Text = "Enter your license key"
+    Status.TextColor3 = Color3.fromRGB(145, 145, 155)
+    Status.Font = Enum.Font.Gotham
+    Status.TextSize = 10
+    Status.Parent = Panel
+
+    local function SetStatus(message, color)
+        Status.Text = message
+        Status.TextColor3 = color
+    end
+
+    local function ValidateKey()
+        if Checking or Authorized then
+            return
+        end
+
+        local key = string.upper(
+            string.gsub(KeyBox.Text, "%s+", "")
+        )
+
+        if not string.match(
+            key,
+            "^HOLLOW%-[A-F0-9]+%-[A-F0-9]+%-[A-F0-9]+$"
+        ) then
+            SetStatus(
+                "Invalid key format",
+                Color3.fromRGB(230, 90, 90)
+            )
+            return
+        end
+
+        if not requestFunction then
+            SetStatus(
+                "Executor HTTP request unavailable",
+                Color3.fromRGB(230, 90, 90)
+            )
+            return
+        end
+
+        Checking = true
+        VerifyButton.Text = "VERIFYING..."
+        VerifyButton.Active = false
+
+        SetStatus(
+            "Connecting to authentication server...",
+            Color3.fromRGB(180, 180, 190)
+        )
+
+        task.spawn(function()
+            local success, response = pcall(function()
+                return requestFunction({
+                    Url = API_URL,
+                    Method = "POST",
+                    Headers = {
+                        ["Content-Type"] = "application/json"
+                    },
+                    Body = HttpService:JSONEncode({
+                        key = key,
+                        userId = tostring(Player.UserId)
+                    })
+                })
+            end)
+
+            if not success then
+                SetStatus(
+                    "Connection failed. Try again.",
+                    Color3.fromRGB(230, 90, 90)
+                )
+            else
+                local decoded
+
+                local decodeSuccess = pcall(function()
+                    decoded = HttpService:JSONDecode(
+                        response.Body or "{}"
+                    )
+                end)
+
+                if decodeSuccess
+                and decoded
+                and decoded.valid == true then
+
+                    Authorized = true
+
+                    SetStatus(
+                        "KEY ACCEPTED - LOADING HUB",
+                        Color3.fromRGB(100, 220, 145)
+                    )
+
+                    task.wait(0.5)
+
+                    KeyGui:Destroy()
+                else
+                    local message = "Key rejected"
+
+                    if decodeSuccess
+                    and decoded
+                    and type(decoded.error) == "string" then
+                        message = decoded.error
+                    end
+
+                    SetStatus(
+                        message,
+                        Color3.fromRGB(230, 90, 90)
+                    )
+                end
+            end
+
+            Checking = false
+
+            if not Authorized and VerifyButton.Parent then
+                VerifyButton.Text = "VERIFY KEY"
+                VerifyButton.Active = true
+            end
+        end)
+    end
+
+    VerifyButton.Activated:Connect(ValidateKey)
+
+    KeyBox.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            ValidateKey()
+        end
+    end)
+
+    repeat
+        task.wait()
+    until Authorized
+end
+
+--==============================================================
+-- AUTHORIZED
+-- CONTINUE WITH PART 1/5
+--==============================================================
 
 --==============================================================
 -- HOLLOW HUB | PREMIUM EDITION
